@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumora — Modern Dashboard</title>
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+<meta name="description" content="Dashboard for your website">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<div class="backdrop" id="backdrop" onclick="closeNav()"></div>
+<div class="app">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand-bar">
+   <div class="brand">
+    <div class="brand-badge" aria-hidden="true">
+     <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+      <path d="M8 2L13.5 13H10.7L8 7.3L5.3 13H2.5L8 2Z" fill="currentColor"/>
+     </svg>
+    </div>
+    <div>Lumora<span>.</span></div>
+   </div>
+   <button type="button" class="btn mobile-btn" onclick="closeNav()" aria-label="Close sidebar">✕</button>
+  </div>
+
+  <div class="nav-label">Main menu</div>
+  <button type="button" class="nav-btn active" data-tab="overview" onclick="goTab('overview')">
+   <span class="nav-main">▦ Overview</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="performance" onclick="goTab('performance')">
+   <span class="nav-main">↗ Performance</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="customers" onclick="goTab('customers')">
+   <span class="nav-main">◉ Customers</span>
+   <span class="pill num">6</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="billing" onclick="goTab('billing')">
+   <span class="nav-main">▤ Billing</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="transactions" onclick="goTab('transactions')">
+   <span class="nav-main">⇄ Transactions</span>
+   <span class="pill num">6</span>
+  </button>
+
+  <div class="nav-label">Workspace</div>
+  <button type="button" class="nav-btn" data-tab="products" onclick="goTab('products')">
+   <span class="nav-main">▧ Products</span>
+   <span class="pill num">3</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="settings" onclick="goTab('settings')">
+   <span class="nav-main">⚙ Settings</span>
+  </button>
+
+  <div class="profile-box">
+   <div class="avatar">JD</div>
+   <div>
+    <strong id="sb-user">Jordan Davis</strong>
+    <small id="sb-org">Northstar Cloud</small>
+   </div>
+  </div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div class="topbar-left">
+    <button type="button" class="btn mobile-btn" onclick="openNav()" aria-label="Open sidebar">☰</button>
+    <div class="crumb">Workspace / <b id="crumb-title">Overview</b></div>
+   </div>
+   <div class="topbar-actions">
+    <select class="select" id="period-select" aria-label="Reporting period" onchange="updatePeriod()">
+     <option value="month" selected>This month</option>
+     <option value="week">This week</option>
+     <option value="year">This year</option>
+    </select>
+    <button type="button" class="btn" id="theme-toggle" onclick="toggleMode()">
+     <span id="mode-label">Dark</span>
+    </button>
+    <button type="button" class="btn" id="alerts-btn" onclick="toggleAlerts(event)">
+     <span class="pulse" id="alert-dot"></span> Alerts
+    </button>
+   </div>
+
+   <div class="popover" id="alerts-pop" role="dialog" aria-label="Alerts">
+    <div class="pop-head">
+     <strong style="font-size:12px">Notifications</strong>
+     <button type="button" class="link-btn" onclick="markAlertsRead()">Mark read</button>
+    </div>
+    <div class="pop-item unread">
+     <strong>Enterprise plan payment</strong>
+     <small>Ryan James · $499.00 · 12m ago</small>
+    </div>
+    <div class="pop-item unread">
+     <strong>Revenue milestone passed</strong>
+     <small>+14.6% growth vs prior window · 2h ago</small>
+    </div>
+    <div class="pop-item">
+     <strong>Statement generated</strong>
+     <small>December payout scheduled · Yesterday</small>
+    </div>
+   </div>
+  </header>
+
+  <!-- OVERVIEW -->
+  <section id="sec-overview" class="sec">
+   <div class="hero">
+    <div>
+     <h1 id="hero-greet">Welcome back, Jordan.</h1>
+     <p>Live snapshot of revenue momentum, active accounts, and recent billing.</p>
+    </div>
+   </div>
+
+   <div class="kpi-row">
+    <div class="card">
+     <div class="kpi-label">Total revenue</div>
+     <div class="kpi-num num" id="m-rev">$64,290</div>
+     <div class="trend num" id="m-rev-t">↑ 14.6% <span>vs prior</span></div>
+    </div>
+    <div class="card">
+     <div class="kpi-label">Customers</div>
+     <div class="kpi-num num" id="m-cust">3,842</div>
+     <div class="trend num" id="m-cust-t">↑ 8.2% <span>vs prior</span></div>
+    </div>
+    <div class="card">
+     <div class="kpi-label">Monthly recurring revenue</div>
+     <div class="kpi-num num" id="m-mrr">$18,420</div>
+     <div class="trend num" id="m-mrr-t">↑ 11.3% <span>vs prior</span></div>
+    </div>
+    <div class="card">
+     <div class="kpi-label">Churn rate</div>
+     <div class="kpi-num num" id="m-churn">1.84%</div>
+     <div class="trend num" id="m-churn-t">↓ 0.4% <span>vs prior</span></div>
+    </div>
+   </div>
+
+   <div class="grid-main">
+    <div class="card">
+     <div class="card-top">
+      <div><strong>Revenue performance</strong><small>Net revenue trajectory across period</small></div>
+      <span class="kpi-label">USD ($)</span>
+     </div>
+     <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+    </div>
+    <div class="card">
+     <div class="card-top">
+      <div><strong>Acquisition channels</strong><small>Share of new customer signups</small></div>
+     </div>
+     <div class="meter"><div class="meter-head"><strong>Organic search</strong><span class="num">42%</span></div><div class="rail"><div class="bar" style="width:42%"></div></div></div>
+     <div class="meter"><div class="meter-head"><strong>Direct traffic</strong><span class="num">28%</span></div><div class="rail"><div class="bar" style="width:28%"></div></div></div>
+     <div class="meter"><div class="meter-head"><strong>Social media</strong><span class="num">18%</span></div><div class="rail"><div class="bar" style="width:18%"></div></div></div>
+     <div class="meter"><div class="meter-head"><strong>Referrals</strong><span class="num">12%</span></div><div class="rail"><div class="bar" style="width:12%"></div></div></div>
+    </div>
+   </div>
+
+   <div class="grid-main">
+    <div class="card">
+     <div class="card-top">
+      <div><strong>Latest transactions</strong><small>Most recent settled orders</small></div>
+      <button type="button" class="link-btn" onclick="goTab('transactions')">See all →</button>
+     </div>
+     <div class="table-scroll">
+      <table>
+       <thead><tr><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+       <tbody id="ov-recent-rows"></tbody>
+      </table>
+     </div>
+    </div>
+    <div class="card">
+     <div class="card-top">
+      <div><strong>Subscription plans</strong><small>Active seat distribution</small></div>
+      <button type="button" class="link-btn" onclick="goTab('products')">View plans →</button>
+     </div>
+     <div class="meter"><div class="meter-head"><strong>Starter</strong><span class="num">1,920 · 50%</span></div><div class="rail"><div class="bar" style="width:50%"></div></div></div>
+     <div class="meter"><div class="meter-head"><strong>Professional</strong><span class="num">1,345 · 35%</span></div><div class="rail"><div class="bar" style="width:35%;opacity:.75"></div></div></div>
+     <div class="meter"><div class="meter-head"><strong>Enterprise</strong><span class="num">577 · 15%</span></div><div class="rail"><div class="bar" style="width:15%;opacity:.5"></div></div></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section id="sec-performance" class="sec hidden">
+   <div class="hero">
+    <div>
+     <h1>Performance</h1>
+     <p>Expansion MRR vs. churned MRR and unit growth efficiency.</p>
+    </div>
+   </div>
+   <div class="kpi-row">
+    <div class="card"><div class="kpi-label">Trial conversion</div><div class="kpi-num num">24.8%</div><div class="trend num">↑ 3.1% <span>30d</span></div></div>
+    <div class="card"><div class="kpi-label">Net retention</div><div class="kpi-num num">114%</div><div class="trend num">↑ 2.0% <span>30d</span></div></div>
+    <div class="card"><div class="kpi-label">ARPU</div><div class="kpi-num num">$167</div><div class="trend num">↑ $14 <span>30d</span></div></div>
+    <div class="card"><div class="kpi-label">CAC payback</div><div class="kpi-num num">4.2 mo</div><div class="trend num">↓ 0.6 mo <span>30d</span></div></div>
+   </div>
+   <div class="card">
+    <div class="card-top"><div><strong>Expansion vs. Churn MRR</strong><small>Monthly recurring comparison</small></div></div>
+    <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+   </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section id="sec-customers" class="sec hidden">
+   <div class="hero">
+    <div>
+     <h1>Customers</h1>
+     <p>Filter accounts by billing health or search by name, email, or plan.</p>
+    </div>
+    <div class="chips" id="cust-chips">
+     <button type="button" class="chip active" data-st="All" onclick="pickCustStatus('All',this)">All</button>
+     <button type="button" class="chip" data-st="Active" onclick="pickCustStatus('Active',this)">Active</button>
+     <button type="button" class="chip" data-st="Past Due" onclick="pickCustStatus('Past Due',this)">Past Due</button>
+    </div>
+   </div>
+   <div class="card">
+    <div class="bar-controls">
+     <input type="search" class="search" id="cust-q" placeholder="Search customers..." oninput="drawCustomers()">
+     <span class="kpi-label num" id="cust-meta"></span>
+    </div>
+    <div class="table-scroll">
+     <table>
+      <thead><tr><th>Account</th><th>Plan</th><th>LTV</th><th>Next Billing</th><th>Status</th></tr></thead>
+      <tbody id="cust-rows"></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <!-- BILLING -->
+  <section id="sec-billing" class="sec hidden">
+   <div class="hero">
+    <div>
+     <h1>Billing</h1>
+     <p>Upcoming payouts, connected banking, and recent invoices.</p>
+    </div>
+   </div>
+   <div class="grid-even">
+    <div class="card"><div class="kpi-label">Next payout</div><div class="kpi-num num">$14,890</div><div class="trend num">Dec 31 <span>· Scheduled</span></div></div>
+    <div class="card"><div class="kpi-label">Past due balance</div><div class="kpi-num num">$249</div><div class="tag-warn" style="margin-top:4px">1 account</div></div>
+    <div class="card"><div class="kpi-label">Settlement account</div><div class="kpi-num num" style="font-size:19px;margin:13px 0 8px">Mercury •••• 4819</div><div class="trend num">Active <span>· USD</span></div></div>
+   </div>
+   <div class="card">
+    <div class="card-top"><div><strong>Recent invoices</strong><small>Monthly billing statements</small></div></div>
+    <div class="table-scroll">
+     <table>
+      <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+       <tr><td class="num">INV-204</td><td>Alex Morgan</td><td class="num">Dec 28</td><td class="num">$249.00</td><td><span class="tag-ok">Paid</span></td></tr>
+       <tr><td class="num">INV-203</td><td>Sarah Kim</td><td class="num">Dec 27</td><td class="num">$129.00</td><td><span class="tag-ok">Paid</span></td></tr>
+       <tr><td class="num">INV-202</td><td>Ryan James</td><td class="num">Dec 26</td><td class="num">$499.00</td><td><span class="tag-ok">Paid</span></td></tr>
+       <tr><td class="num">INV-201</td><td>Liam Vance</td><td class="num">Dec 19</td><td class="num">$249.00</td><td><span class="tag-warn">Past Due</span></td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section id="sec-transactions" class="sec hidden">
+   <div class="hero">
+    <div>
+     <h1>Transactions</h1>
+     <p>Searchable payment history across all subscription tiers.</p>
+    </div>
+   </div>
+   <div class="card">
+    <div class="bar-controls">
+     <input type="search" class="search" id="tx-q" placeholder="Filter by customer, plan, or ID..." oninput="drawTx()">
+     <span class="kpi-label num" id="tx-summary"></span>
+    </div>
+    <div class="table-scroll">
+     <table>
+      <thead><tr><th>Transaction</th><th>Customer</th><th>Plan</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody id="tx-rows"></tbody>
+     </table>
+    </div>
+   </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="sec-products" class="sec hidden">
+   <div class="hero">
+    <div>
+     <h1>Products</h1>
+     <p>Active plans, pricing tiers, and subscriber share.</p>
+    </div>
+   </div>
+   <div class="grid-even" id="prod-cards"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="sec-settings" class="sec hidden">
+   <div class="hero">
+    <div>
+     <h1>Settings</h1>
+     <p>Manage workspace profile, currency display, and appearance.</p>
+    </div>
+   </div>
+   <div class="card" style="max-width:680px">
+    <form onsubmit="applySettings(event)">
+     <div class="form-2col">
+      <div class="field"><label for="in-name">Full name</label><input class="search" id="in-name" value="Jordan Davis"></div>
+      <div class="field"><label for="in-org">Organization</label><input class="search" id="in-org" value="Northstar Cloud"></div>
+      <div class="field">
+       <label for="in-curr">Currency</label>
+       <select class="select" id="in-curr"><option value="USD" selected>USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option></select>
+      </div>
+      <div class="field">
+       <label for="in-freq">Email digest</label>
+       <select class="select" id="in-freq"><option value="weekly" selected>Weekly</option><option value="daily">Daily</option><option value="off">Disabled</option></select>
+      </div>
+     </div>
+     <div style="margin-top:16px;display:flex;gap:10px">
+      <button type="submit" class="btn-accent">Save changes</button>
+      <button type="button" class="btn" onclick="toggleMode()">Toggle theme</button>
+     </div>
+     <div class="feedback" id="set-msg" aria-live="polite"></div>
+    </form>
+   </div>
+  </section>
+ </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
